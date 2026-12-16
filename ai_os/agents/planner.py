@@ -17,15 +17,18 @@ class PlannerAgent(BaseAgent):
         def _call():
             memory_context = self.recall(problem)
 
-            prompt = f"""
-            Break this problem into executable steps.
-            Return a JSON list of objects with "step_number" and "description".
-            Use the provided tools if they help you create a better plan.
-
-            {f"[Memory Context]\n{memory_context}\n" if memory_context else ""}
-            Problem:
-            {problem}
-            """
+            memory_section = (
+                "[Memory Context]\n{}\n".format(memory_context)
+                if memory_context
+                else ""
+            )
+            prompt = (
+                "Break this problem into executable steps.\n"
+                "Return a JSON list of objects with \"step_number\" and \"description\".\n"
+                "Use the provided tools if they help you create a better plan.\n\n"
+                f"{memory_section}"
+                f"Problem:\n{problem}"
+            )
 
             messages = [{"role": "user", "content": prompt}]
             tools = (
